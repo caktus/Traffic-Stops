@@ -101,7 +101,7 @@ export default function PoliceBubbleMap({ year, race }) {
   // so a few very high-volume agencies don't stretch the scale.
   const { sizeScale, sizeLegend } = useMemo(() => {
     const totals = rows
-      .map((r) => r.total_stops || 0)
+      .map(totalStops)
       .filter((t) => t > 0)
       .sort(ascending);
     if (!totals.length) {
@@ -178,7 +178,7 @@ export default function PoliceBubbleMap({ year, race }) {
     .filter((row) => !hiddenCategories.has(row.disparity_category));
   const visibleRows = filterAgenciesByVolume(categoryRows, volumeBand.key)
     // Draw large bubbles first so small ones stay visible and clickable on top.
-    .sort((a, b) => (b.total_stops || 0) - (a.total_stops || 0));
+    .sort((a, b) => totalStops(b) - totalStops(a));
 
   return (
     <div>
@@ -287,7 +287,7 @@ export default function PoliceBubbleMap({ year, race }) {
             style={{ default: BUBBLE_CURSOR, hover: BUBBLE_CURSOR, pressed: BUBBLE_CURSOR }}
           >
             <circle
-              r={sizeScale(row.total_stops || 0)}
+              r={sizeScale(totalStops(row))}
               fill={DISPARITY_COLORS[row.disparity_category]}
               fillOpacity={row.small_population ? 0.4 : 0.75}
               stroke={row.small_population ? '#333333' : '#ffffff'}
@@ -300,7 +300,7 @@ export default function PoliceBubbleMap({ year, race }) {
         {hovered && (
           <Marker coordinates={[hovered.longitude, hovered.latitude]}>
             <circle
-              r={sizeScale(hovered.total_stops || 0)}
+              r={sizeScale(totalStops(hovered))}
               fill={DISPARITY_COLORS[hovered.disparity_category]}
               fillOpacity={0.9}
               stroke="#111111"
