@@ -192,68 +192,67 @@ export const LegendItem = styled.span`
 `;
 
 export const VolumeFilter = styled.div`
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
+  width: min(48rem, calc(100% - 2rem));
   margin: 0 auto 0.75em;
+  padding: 0.25em 0;
+`;
 
-  @media (${phoneOnly}) {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+export const VolumeFilterHeader = styled.div`
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1em;
+  font-size: 13px;
+`;
+
+export const VolumeFilterLabel = styled.span`
+  font-weight: 600;
+`;
+
+export const VolumeFilterValue = styled.span`
+  color: ${(p) => p.theme.colors.textLight};
+  text-align: right;
+`;
+
+export const VolumeSlider = styled.input`
+  display: block;
+  width: 100%;
+  margin: 0.75em 0 0.35em;
+  accent-color: ${(p) => p.theme.colors.primary};
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid ${(p) => p.theme.colors.primaryDark};
+    outline-offset: 4px;
   }
 `;
 
-export const VolumeFilterButton = styled.button`
-  padding: 0.45em 0.8em;
-  border: 1px solid ${(p) => p.theme.colors.primary};
-  border-right-width: 0;
-  background: ${(p) => p.theme.colors.white};
-  color: ${(p) => p.theme.colors.primary};
-  font: inherit;
-  cursor: pointer;
+export const VolumeSteps = styled.div`
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.25em;
+  color: ${(p) => p.theme.colors.textLight};
+  font-size: 11px;
+  line-height: 1.2;
+`;
+
+export const VolumeStep = styled.span`
+  min-width: 0;
+  text-align: center;
+  overflow-wrap: anywhere;
+  color: ${(p) => (p.$active ? p.theme.colors.primaryDark : 'inherit')};
+  font-weight: ${(p) => (p.$active ? 700 : 400)};
 
   &:first-child {
-    border-radius: 4px 0 0 4px;
+    text-align: left;
   }
 
   &:last-child {
-    border-right-width: 1px;
-    border-radius: 0 4px 4px 0;
-  }
-
-  &[aria-pressed='true'] {
-    background: ${(p) => p.theme.colors.primary};
-    color: ${(p) => p.theme.colors.white};
-  }
-
-  &:hover:not([aria-pressed='true']) {
-    background: ${(p) => p.theme.colors.greySemi};
-  }
-
-  &:focus-visible {
-    position: relative;
-    z-index: 1;
-    outline: 2px solid ${(p) => p.theme.colors.primaryDark};
-    outline-offset: 2px;
+    text-align: right;
   }
 
   @media (${phoneOnly}) {
-    padding: 0.45em 0.6em;
-
-    &:first-child {
-      border-radius: 4px 0 0;
-    }
-
-    &:nth-child(2) {
-      border-right-width: 1px;
-      border-radius: 0 4px 0 0;
-    }
-
-    &:last-child {
-      grid-column: 1 / -1;
-      border-top-width: 0;
-      border-radius: 0 0 4px 4px;
-    }
+    font-size: 9px;
   }
 `;
 
