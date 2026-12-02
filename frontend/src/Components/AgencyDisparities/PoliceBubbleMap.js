@@ -30,6 +30,28 @@ const BUBBLE_MIN_RADIUS = 4;
 const BUBBLE_MAX_RADIUS = 24;
 const MAJOR_AGENCY_STOPS = 15000;
 
+export const AGENCY_VOLUME_BANDS = [
+  { key: 'all', label: 'All agencies', shortLabel: 'All', min: 0, max: null },
+  { key: 'under-1000', label: 'Less than 1,000 stops', shortLabel: '<1k', min: 0, max: 1000 },
+  { key: '1000-4999', label: '1,000-4,999 stops', shortLabel: '1-5k', min: 1000, max: 5000 },
+  { key: '5000-9999', label: '5,000-9,999 stops', shortLabel: '5-10k', min: 5000, max: 10000 },
+  {
+    key: '10000-14999',
+    label: '10,000-14,999 stops',
+    shortLabel: '10-15k',
+    min: 10000,
+    max: 15000,
+  },
+  {
+    key: '15000-19999',
+    label: '15,000-19,999 stops',
+    shortLabel: '15-20k',
+    min: 15000,
+    max: 20000,
+  },
+  { key: '20000-plus', label: '20,000+ stops', shortLabel: '20k+', min: 20000, max: null },
+];
+
 export const AGENCY_VOLUME_FILTERS = {
   ALL: 'all',
   MAJOR: 'major',
@@ -42,6 +64,14 @@ const totalStops = (row) => {
 };
 
 export function filterAgenciesByVolume(rows, volumeFilter) {
+  const band = AGENCY_VOLUME_BANDS.find(({ key }) => key === volumeFilter);
+  if (band?.key === 'all') return rows;
+  if (band) {
+    return rows.filter((row) => {
+      const volume = totalStops(row);
+      return volume >= band.min && (band.max === null || volume < band.max);
+    });
+  }
   if (volumeFilter === AGENCY_VOLUME_FILTERS.MAJOR) {
     return rows.filter((row) => totalStops(row) >= MAJOR_AGENCY_STOPS);
   }
