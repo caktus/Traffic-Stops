@@ -2,7 +2,7 @@ name: deploy
 
 on:
   push:
-    branches: [main, develop, 438-police-bubble-map-volume-filter]
+    branches: [main, develop, 471-stop-volume-slider]
 
 jobs:
   deploy:
