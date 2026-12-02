@@ -286,8 +286,9 @@ export const Swatch = styled.span`
   height: 14px;
   border-radius: ${(p) => (p.round ? '50%' : '2px')};
   background: ${(p) => p.color || (p.faded ? '#999999' : 'transparent')};
-  opacity: ${(p) => (p.faded ? 0.4 : 1)};
+  opacity: ${(p) => (p.faded && !p.dotted ? 0.4 : 1)};
   border: ${(p) => {
+    if (p.dotted) return '2px dotted #111111';
     if (p.dashed) return '1.5px dashed #333333';
     if (p.hollow) return '2px solid #777777';
     return 'none';

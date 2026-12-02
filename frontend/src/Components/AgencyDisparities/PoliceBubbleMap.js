@@ -215,7 +215,7 @@ export default function PoliceBubbleMap({ year, race }) {
             clearHover();
           }}
         >
-          <S.Swatch round dashed faded /> Sub-threshold, actively reporting (&lt; 10,000 population)
+          <S.Swatch round dotted faded /> Sub-threshold, actively reporting (&lt; 10,000 population)
         </S.LegendToggle>
       </S.Legend>
       <S.VolumeFilter>
