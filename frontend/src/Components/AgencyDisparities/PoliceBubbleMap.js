@@ -236,7 +236,11 @@ export default function PoliceBubbleMap({ year, race }) {
         />
         <S.VolumeSteps aria-hidden="true">
           {AGENCY_VOLUME_BANDS.map((band, index) => (
-            <S.VolumeStep key={band.key} $active={index === volumeBandIndex}>
+            <S.VolumeStep
+              key={band.key}
+              $active={index === volumeBandIndex}
+              $position={(index / (AGENCY_VOLUME_BANDS.length - 1)) * 100}
+            >
               {band.shortLabel}
             </S.VolumeStep>
           ))}

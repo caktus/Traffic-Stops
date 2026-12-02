@@ -228,28 +228,22 @@ export const VolumeSlider = styled.input`
 `;
 
 export const VolumeSteps = styled.div`
-  display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 0.25em;
+  position: relative;
+  width: calc(100% - 16px);
+  height: 1.4em;
+  margin: 0 8px;
   color: ${(p) => p.theme.colors.textLight};
   font-size: 11px;
   line-height: 1.2;
 `;
 
 export const VolumeStep = styled.span`
-  min-width: 0;
-  text-align: center;
-  overflow-wrap: anywhere;
+  position: absolute;
+  left: ${(p) => p.$position}%;
+  transform: translateX(-50%);
+  white-space: nowrap;
   color: ${(p) => (p.$active ? p.theme.colors.primaryDark : 'inherit')};
   font-weight: ${(p) => (p.$active ? 700 : 400)};
-
-  &:first-child {
-    text-align: left;
-  }
-
-  &:last-child {
-    text-align: right;
-  }
 
   @media (${phoneOnly}) {
     font-size: 9px;
