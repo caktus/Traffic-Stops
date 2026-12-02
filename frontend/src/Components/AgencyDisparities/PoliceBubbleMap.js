@@ -28,13 +28,28 @@ const columns = [
 
 const BUBBLE_MIN_RADIUS = 4;
 const BUBBLE_MAX_RADIUS = 24;
-const MAJOR_AGENCY_STOPS = 15000;
 
-export const AGENCY_VOLUME_FILTERS = {
-  ALL: 'all',
-  MAJOR: 'major',
-  SMALLER: 'smaller',
-};
+export const AGENCY_VOLUME_BANDS = [
+  { key: 'all', label: 'All agencies', shortLabel: 'All', min: 0, max: null },
+  { key: 'under-1000', label: 'Less than 1,000 stops', shortLabel: '<1k', min: 0, max: 1000 },
+  { key: '1000-4999', label: '1,000-4,999 stops', shortLabel: '1-5k', min: 1000, max: 5000 },
+  { key: '5000-9999', label: '5,000-9,999 stops', shortLabel: '5-10k', min: 5000, max: 10000 },
+  {
+    key: '10000-14999',
+    label: '10,000-14,999 stops',
+    shortLabel: '10-15k',
+    min: 10000,
+    max: 15000,
+  },
+  {
+    key: '15000-19999',
+    label: '15,000-19,999 stops',
+    shortLabel: '15-20k',
+    min: 15000,
+    max: 20000,
+  },
+  { key: '20000-plus', label: '20,000+ stops', shortLabel: '20k+', min: 20000, max: null },
+];
 
 const totalStops = (row) => {
   const value = Number(row.total_stops);
@@ -42,11 +57,13 @@ const totalStops = (row) => {
 };
 
 export function filterAgenciesByVolume(rows, volumeFilter) {
-  if (volumeFilter === AGENCY_VOLUME_FILTERS.MAJOR) {
-    return rows.filter((row) => totalStops(row) >= MAJOR_AGENCY_STOPS);
-  }
-  if (volumeFilter === AGENCY_VOLUME_FILTERS.SMALLER) {
-    return rows.filter((row) => totalStops(row) < MAJOR_AGENCY_STOPS);
+  const band = AGENCY_VOLUME_BANDS.find(({ key }) => key === volumeFilter);
+  if (band?.key === 'all') return rows;
+  if (band) {
+    return rows.filter((row) => {
+      const volume = totalStops(row);
+      return volume >= band.min && (band.max === null || volume < band.max);
+    });
   }
   return rows;
 }
@@ -68,7 +85,7 @@ export default function PoliceBubbleMap({ year, race }) {
   const [hovered, setHovered] = useState(null);
   const [showSubThreshold, setShowSubThreshold] = useState(true);
   const [hiddenCategories, setHiddenCategories] = useState(() => new Set());
-  const [volumeFilter, setVolumeFilter] = useState(AGENCY_VOLUME_FILTERS.ALL);
+  const [volumeBandIndex, setVolumeBandIndex] = useState(0);
 
   // Markers unmount while new data loads without firing mouseleave, so drop any
   // hover left over from the previous year/race.
@@ -84,7 +101,7 @@ export default function PoliceBubbleMap({ year, race }) {
   // so a few very high-volume agencies don't stretch the scale.
   const { sizeScale, sizeLegend } = useMemo(() => {
     const totals = rows
-      .map((r) => r.total_stops || 0)
+      .map(totalStops)
       .filter((t) => t > 0)
       .sort(ascending);
     if (!totals.length) {
@@ -148,19 +165,20 @@ export default function PoliceBubbleMap({ year, race }) {
     clearHover();
   };
 
-  const handleVolumeChange = (nextFilter) => {
-    setVolumeFilter(nextFilter);
+  const handleVolumeChange = (nextIndex) => {
+    setVolumeBandIndex(nextIndex);
     clearHover();
   };
 
   const handleClick = (row) => history.push(agencySearchRateLink(row, year));
 
+  const volumeBand = AGENCY_VOLUME_BANDS[volumeBandIndex];
   const categoryRows = rows
     .filter((row) => showSubThreshold || !row.small_population)
     .filter((row) => !hiddenCategories.has(row.disparity_category));
-  const visibleRows = filterAgenciesByVolume(categoryRows, volumeFilter)
+  const visibleRows = filterAgenciesByVolume(categoryRows, volumeBand.key)
     // Draw large bubbles first so small ones stay visible and clickable on top.
-    .sort((a, b) => (b.total_stops || 0) - (a.total_stops || 0));
+    .sort((a, b) => totalStops(b) - totalStops(a));
 
   return (
     <div>
@@ -197,31 +215,36 @@ export default function PoliceBubbleMap({ year, race }) {
             clearHover();
           }}
         >
-          <S.Swatch round dashed faded /> Sub-threshold, actively reporting (&lt; 10,000 population)
+          <S.Swatch round dotted faded /> Sub-threshold, actively reporting (&lt; 10,000 population)
         </S.LegendToggle>
       </S.Legend>
-      <S.VolumeFilter role="group" aria-label="Agency stop volume">
-        <S.VolumeFilterButton
-          type="button"
-          aria-pressed={volumeFilter === AGENCY_VOLUME_FILTERS.ALL}
-          onClick={() => handleVolumeChange(AGENCY_VOLUME_FILTERS.ALL)}
-        >
-          All agencies
-        </S.VolumeFilterButton>
-        <S.VolumeFilterButton
-          type="button"
-          aria-pressed={volumeFilter === AGENCY_VOLUME_FILTERS.MAJOR}
-          onClick={() => handleVolumeChange(AGENCY_VOLUME_FILTERS.MAJOR)}
-        >
-          15,000+ stops
-        </S.VolumeFilterButton>
-        <S.VolumeFilterButton
-          type="button"
-          aria-pressed={volumeFilter === AGENCY_VOLUME_FILTERS.SMALLER}
-          onClick={() => handleVolumeChange(AGENCY_VOLUME_FILTERS.SMALLER)}
-        >
-          Under 15,000 stops
-        </S.VolumeFilterButton>
+      <S.VolumeFilter>
+        <S.VolumeFilterHeader>
+          <S.VolumeFilterLabel>Agency stop volume</S.VolumeFilterLabel>
+          <S.VolumeFilterValue aria-live="polite">{volumeBand.label}</S.VolumeFilterValue>
+        </S.VolumeFilterHeader>
+        <S.VolumeSlider
+          id="agency-stop-volume"
+          type="range"
+          min={0}
+          max={AGENCY_VOLUME_BANDS.length - 1}
+          step={1}
+          value={volumeBandIndex}
+          aria-label="Agency stop volume"
+          aria-valuetext={volumeBand.label}
+          onChange={(event) => handleVolumeChange(Number(event.target.value))}
+        />
+        <S.VolumeSteps aria-hidden="true">
+          {AGENCY_VOLUME_BANDS.map((band, index) => (
+            <S.VolumeStep
+              key={band.key}
+              $active={index === volumeBandIndex}
+              $position={(index / (AGENCY_VOLUME_BANDS.length - 1)) * 100}
+            >
+              {band.shortLabel}
+            </S.VolumeStep>
+          ))}
+        </S.VolumeSteps>
       </S.VolumeFilter>
       {sizeLegend.length > 0 && (
         <S.BubbleLegend>
@@ -264,7 +287,7 @@ export default function PoliceBubbleMap({ year, race }) {
             style={{ default: BUBBLE_CURSOR, hover: BUBBLE_CURSOR, pressed: BUBBLE_CURSOR }}
           >
             <circle
-              r={sizeScale(row.total_stops || 0)}
+              r={sizeScale(totalStops(row))}
               fill={DISPARITY_COLORS[row.disparity_category]}
               fillOpacity={row.small_population ? 0.4 : 0.75}
               stroke={row.small_population ? '#333333' : '#ffffff'}
@@ -277,7 +300,7 @@ export default function PoliceBubbleMap({ year, race }) {
         {hovered && (
           <Marker coordinates={[hovered.longitude, hovered.latitude]}>
             <circle
-              r={sizeScale(hovered.total_stops || 0)}
+              r={sizeScale(totalStops(hovered))}
               fill={DISPARITY_COLORS[hovered.disparity_category]}
               fillOpacity={0.9}
               stroke="#111111"

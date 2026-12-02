@@ -192,68 +192,61 @@ export const LegendItem = styled.span`
 `;
 
 export const VolumeFilter = styled.div`
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
+  width: min(48rem, calc(100% - 2rem));
   margin: 0 auto 0.75em;
+  padding: 0.25em 0;
+`;
 
-  @media (${phoneOnly}) {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+export const VolumeFilterHeader = styled.div`
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1em;
+  font-size: 13px;
+`;
+
+export const VolumeFilterLabel = styled.span`
+  font-weight: 600;
+`;
+
+export const VolumeFilterValue = styled.span`
+  color: ${(p) => p.theme.colors.textLight};
+  text-align: right;
+`;
+
+export const VolumeSlider = styled.input`
+  display: block;
+  width: 100%;
+  margin: 0.75em 0 0.35em;
+  accent-color: ${(p) => p.theme.colors.primary};
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid ${(p) => p.theme.colors.primaryDark};
+    outline-offset: 4px;
   }
 `;
 
-export const VolumeFilterButton = styled.button`
-  padding: 0.45em 0.8em;
-  border: 1px solid ${(p) => p.theme.colors.primary};
-  border-right-width: 0;
-  background: ${(p) => p.theme.colors.white};
-  color: ${(p) => p.theme.colors.primary};
-  font: inherit;
-  cursor: pointer;
+export const VolumeSteps = styled.div`
+  position: relative;
+  width: calc(100% - 16px);
+  height: 1.4em;
+  margin: 0 8px;
+  color: ${(p) => p.theme.colors.textLight};
+  font-size: 11px;
+  line-height: 1.2;
+`;
 
-  &:first-child {
-    border-radius: 4px 0 0 4px;
-  }
-
-  &:last-child {
-    border-right-width: 1px;
-    border-radius: 0 4px 4px 0;
-  }
-
-  &[aria-pressed='true'] {
-    background: ${(p) => p.theme.colors.primary};
-    color: ${(p) => p.theme.colors.white};
-  }
-
-  &:hover:not([aria-pressed='true']) {
-    background: ${(p) => p.theme.colors.greySemi};
-  }
-
-  &:focus-visible {
-    position: relative;
-    z-index: 1;
-    outline: 2px solid ${(p) => p.theme.colors.primaryDark};
-    outline-offset: 2px;
-  }
+export const VolumeStep = styled.span`
+  position: absolute;
+  left: ${(p) => p.$position}%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  color: ${(p) => (p.$active ? p.theme.colors.primaryDark : 'inherit')};
+  font-weight: ${(p) => (p.$active ? 700 : 400)};
 
   @media (${phoneOnly}) {
-    padding: 0.45em 0.6em;
-
-    &:first-child {
-      border-radius: 4px 0 0;
-    }
-
-    &:nth-child(2) {
-      border-right-width: 1px;
-      border-radius: 0 4px 0 0;
-    }
-
-    &:last-child {
-      grid-column: 1 / -1;
-      border-top-width: 0;
-      border-radius: 0 0 4px 4px;
-    }
+    font-size: 9px;
   }
 `;
 
@@ -293,8 +286,9 @@ export const Swatch = styled.span`
   height: 14px;
   border-radius: ${(p) => (p.round ? '50%' : '2px')};
   background: ${(p) => p.color || (p.faded ? '#999999' : 'transparent')};
-  opacity: ${(p) => (p.faded ? 0.4 : 1)};
+  opacity: ${(p) => (p.faded && !p.dotted ? 0.4 : 1)};
   border: ${(p) => {
+    if (p.dotted) return '2px dotted #111111';
     if (p.dashed) return '1.5px dashed #333333';
     if (p.hollow) return '2px solid #777777';
     return 'none';
